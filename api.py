@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from agent import run_agent
 
 app = FastAPI(title="Academic Novelty Checker API")
@@ -15,10 +15,15 @@ app.add_middleware(
 )
 
 class NoveltyRequest(BaseModel):
-    abstract: str
+    abstract: str = Field(min_length=1, max_length=20000)
+
+    @field_validator("abstract", mode="before")
+    @classmethod
+    def strip_abstract(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 @app.post("/analyze")
-async def analyze_abstract(request: NoveltyRequest):
+def analyze_abstract(request: NoveltyRequest):
     try:
         # Run our AI Agent using the abstract from the frontend
         report = run_agent(request.abstract)

@@ -10,3 +10,14 @@ __pycache__/
 # IDEs
 .vscode/
 .idea/
+
+# Local environments and tooling
+.venv/
+.env.*
+!.env.example
+.pytest_cache/
+.coverage
+
+# Frontend dependencies and builds
+node_modules/
+dist/

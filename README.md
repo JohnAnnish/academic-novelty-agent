@@ -55,3 +55,8 @@ npm run dev
 2. The React frontend sends the payload to the FastAPI backend.
 3. The LangGraph Agent extracts key methodologies and triggers the SerpApi tool to search Google Scholar.
 4. The Agent cross-references the findings with the user's proposal and streams a Markdown-formatted Novelty Report back to the frontend UI.
+
+## Changelog
+
+### 2026-12-10
+- Google Scholar search rejects blank queries, distinguishes provider failures from no matching papers, and avoids exposing provider exception details.

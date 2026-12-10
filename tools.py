@@ -8,6 +8,10 @@ def search_google_scholar(query: str) -> str:
     Returns a string containing the top results with their titles, authors, and summaries.
     Useful for finding literature, related works, and checking novelty."""
     
+    query = query.strip()
+    if not query:
+        return "Error: A nonempty search query is required."
+
     api_key = os.getenv("SERPAPI_API_KEY")
     if not api_key:
         return "Error: SERPAPI_API_KEY not found in environment."
@@ -23,6 +27,9 @@ def search_google_scholar(query: str) -> str:
         search = GoogleSearch(params)
         results = search.get_dict()
         
+        if not isinstance(results, dict) or results.get("error"):
+            return "Error: Google Scholar search provider failed. Search results are unavailable."
+
         organic_results = results.get("organic_results", [])
         
         if not organic_results:
@@ -31,7 +38,7 @@ def search_google_scholar(query: str) -> str:
         formatted_results = []
         for result in organic_results:
             title = result.get("title", "No Title")
-            authors_info = result.get("publication_info", {}).get("summary", "No Authors")
+            authors_info = (result.get("publication_info") or {}).get("summary", "No Authors")
             snippet = result.get("snippet", "No summary available")
             link = result.get("link", "No Link")
             
@@ -40,8 +47,8 @@ def search_google_scholar(query: str) -> str:
             
         return "\n".join(formatted_results)
     
-    except Exception as e:
-        return f"An error occurred while searching: {e}"
+    except Exception:
+        return "Error: Google Scholar search failed. Search results are unavailable."
 
 if __name__ == "__main__":
     # Quick test to make sure it works standalone

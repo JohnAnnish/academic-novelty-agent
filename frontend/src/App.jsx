@@ -25,19 +25,25 @@ function App() {
         body: JSON.stringify({ abstract }),
       });
 
-      const data = await response.json();
-
-      if (data.status === 'success') {
-        // Handle LangGraph returning a list of dicts or a raw string
-        let rawReport = data.report;
-        if (typeof rawReport !== 'string') {
-          // If it's a list from LangGraph [{type: 'text', text: '...'}]
-          rawReport = Array.isArray(rawReport) ? rawReport[0].text : JSON.stringify(rawReport);
-        }
-        setReport(rawReport);
-      } else {
-        setError(data.message || 'An error occurred during analysis.');
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data?.status !== 'success') {
+        const message = typeof data?.message === 'string' ? data.message : null;
+        setError(message || (response.status === 422
+          ? 'Enter a research abstract of at most 20,000 characters.'
+          : 'Analysis failed. Please try again.'));
+        return;
       }
+
+      const rawReport = typeof data.report === 'string' ? data.report
+        : Array.isArray(data.report)
+          ? data.report.map(block => typeof block === 'string' ? block : block?.text)
+            .filter(text => typeof text === 'string').join('\n\n')
+          : '';
+      if (!rawReport.trim()) {
+        setError('No readable report was returned. Please try again.');
+        return;
+      }
+      setReport(rawReport);
     } catch (err) {
       setError('Failed to connect to the server. Make sure the FastAPI backend is running!');
     } finally {

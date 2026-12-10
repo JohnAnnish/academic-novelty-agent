@@ -60,3 +60,4 @@ npm run dev
 
 ### 2026-12-10
 - Google Scholar search rejects blank queries, distinguishes provider failures from no matching papers, and avoids exposing provider exception details.
+- Failed analyses return HTTP 502 with a generic message; the frontend handles failed and malformed responses and displays all returned text blocks.

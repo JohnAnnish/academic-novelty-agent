@@ -23,7 +23,7 @@ An autonomous Full-Stack AI Agent designed to streamline academic literature rev
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/YOUR_USERNAME/academic-novelty-agent.git
+git clone https://github.com/JohnAnnish/academic-novelty-agent.git
 cd academic-novelty-agent
 ```
 
@@ -44,20 +44,23 @@ python api.py
 ```
 
 ### 3. Set up the Frontend (React UI)
-Open a new terminal window:
+Open a new terminal window from the repository root:
 ```bash
-npm install
+cd frontend
+npm ci
 npm run dev
 ```
+The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `VITE_API_BASE_URL` in `frontend/.env.local` before starting Vite or building the frontend. Do not store secrets in Vite environment variables.
 
 ## 💡 How it Works
 1. The user inputs a proposed research pipeline (e.g., *“Hybrid AI model using FCM, EfficientNet, and XGBoost for Leukemia detection”*).
 2. The React frontend sends the payload to the FastAPI backend.
 3. The LangGraph Agent extracts key methodologies and triggers the SerpApi tool to search Google Scholar.
-4. The Agent cross-references the findings with the user's proposal and streams a Markdown-formatted Novelty Report back to the frontend UI.
+4. The Agent cross-references the findings with the user's proposal and returns a Markdown-formatted Novelty Report to the frontend UI.
 
 ## Changelog
 
 ### 2026-12-10
 - Google Scholar search rejects blank queries, distinguishes provider failures from no matching papers, and avoids exposing provider exception details.
 - Failed analyses return HTTP 502 with a generic message; the frontend handles failed and malformed responses and displays all returned text blocks.
+- Made the frontend backend URL configurable using `VITE_API_BASE_URL`; corrected clone and frontend setup commands.

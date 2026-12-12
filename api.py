@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 import logging
+import os
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from agent import run_agent
@@ -8,14 +9,26 @@ from agent import run_agent
 app = FastAPI(title="Academic Novelty Checker API")
 logger = logging.getLogger(__name__)
 
-# Allow the React frontend (running on a different port) to communicate with this backend
+# Restrict browser access to explicitly configured frontend origins.
+origins = [
+    origin.strip() for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+    ).split(",") if origin.strip() and origin.strip() != "*"
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows all origins for local development
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
+
+@app.get("/health")
+def health():
+    """Liveness only; does not call external providers."""
+    return {"status": "ok"}
+
 
 class NoveltyRequest(BaseModel):
     abstract: str = Field(min_length=1, max_length=20000)

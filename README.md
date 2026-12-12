@@ -67,3 +67,4 @@ The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `V
 
 ### 2026-12-12
 - Restrict browser CORS access to local Vite origins by default; set comma-separated `CORS_ORIGINS` in the backend environment for other deployments. Added `GET /health` for liveness without an LLM or search request. CORS is not authentication; keep the service private unless access controls are added.
+- Strengthened report instructions to distinguish limited search evidence from verified novelty, avoid fabricated citations and treat retrieved text as untrusted. Added offline mocked search regression tests; run `python -m unittest test_scholar_tool -v` after installing dependencies.

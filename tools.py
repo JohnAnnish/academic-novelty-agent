@@ -32,19 +32,40 @@ def search_google_scholar(query: str) -> str:
 
         organic_results = results.get("organic_results", [])
         
+        if not isinstance(organic_results, list):
+            return "Error: Google Scholar returned an invalid result list. Search results are unavailable."
+
         if not organic_results:
             return "No academic papers found for this query."
             
         formatted_results = []
         for result in organic_results:
-            title = result.get("title", "No Title")
-            authors_info = (result.get("publication_info") or {}).get("summary", "No Authors")
-            snippet = result.get("snippet", "No summary available")
-            link = result.get("link", "No Link")
-            
-            entry = f"Title: {title}\nAuthors/Journal: {authors_info}\nSummary: {snippet}\nLink: {link}\n---"
+            if not isinstance(result, dict):
+                continue
+            title = result.get("title")
+            if not isinstance(title, str) or not title.strip():
+                continue
+            publication = result.get("publication_info")
+            authors_info = publication.get("summary") if isinstance(publication, dict) else None
+            snippet = result.get("snippet")
+            link = result.get("link")
+
+            # Bound untrusted provider data and tolerate incomplete records.
+            def field(value, fallback, limit):
+                return value.strip()[:limit] if isinstance(value, str) and value.strip() else fallback
+
+            entry = (
+                f"Title: {field(title, 'No Title', 500)}\n"
+                f"Authors/Journal: {field(authors_info, 'No Authors', 500)}\n"
+                f"Summary: {field(snippet, 'No summary available', 2000)}\n"
+                f"Link: {field(link, 'No Link', 1000)}\n---"
+            )
             formatted_results.append(entry)
-            
+            if len(formatted_results) == params["num"]:
+                break
+
+        if not formatted_results:
+            return "Error: Google Scholar returned unreadable records. Search results are unavailable."
         return "\n".join(formatted_results)
     
     except Exception:

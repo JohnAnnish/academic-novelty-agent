@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 import logging
 import os
+from typing import Literal
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from agent import run_agent
@@ -38,11 +39,39 @@ class NoveltyRequest(BaseModel):
     def strip_abstract(cls, value):
         return value.strip() if isinstance(value, str) else value
 
-@app.post("/analyze")
+class NoveltyResponse(BaseModel):
+    status: Literal["success"] = "success"
+    report: str
+
+
+def normalize_report(content):
+    """Return only readable final-report text, not internal provider blocks."""
+    if isinstance(content, str):
+        report = content.strip()
+    elif isinstance(content, list):
+        parts = []
+        for block in content:
+            if isinstance(block, str):
+                text = block
+            elif isinstance(block, dict) and block.get("type", "text") == "text":
+                text = block.get("text")
+            else:
+                continue
+            if isinstance(text, str) and text.strip():
+                parts.append(text.strip())
+        report = "\n\n".join(parts)
+    else:
+        report = ""
+    if not report:
+        raise ValueError("No readable report")
+    return report
+
+
+@app.post("/analyze", response_model=NoveltyResponse)
 def analyze_abstract(request: NoveltyRequest):
     try:
         # Run our AI Agent using the abstract from the frontend
-        report = run_agent(request.abstract)
+        report = normalize_report(run_agent(request.abstract))
         return {"status": "success", "report": report}
     except Exception:
         logger.warning("Novelty analysis failed")

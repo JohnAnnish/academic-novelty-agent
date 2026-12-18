@@ -75,3 +75,4 @@ The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `V
 
 ### 2026-12-18
 - Deduplicate repeated Scholar titles before applying the result limit; add mocked regression coverage.
+- Omit malformed or non-HTTP(S) Scholar citation links; add mocked link validation coverage.

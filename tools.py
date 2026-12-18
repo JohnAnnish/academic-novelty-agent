@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlsplit
 from langchain.tools import tool
 from serpapi import GoogleSearch
 
@@ -54,6 +55,13 @@ def search_google_scholar(query: str) -> str:
             authors_info = publication.get("summary") if isinstance(publication, dict) else None
             snippet = result.get("snippet")
             link = result.get("link")
+            if isinstance(link, str):
+                try:
+                    parsed = urlsplit(link.strip())
+                    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                        link = None
+                except ValueError:
+                    link = None
 
             # Bound untrusted provider data and tolerate incomplete records.
             def field(value, fallback, limit):

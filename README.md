@@ -72,3 +72,6 @@ The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `V
 ### 2026-12-16
 - Normalize provider report content into a typed Markdown string, omit non-text provider blocks, and return HTTP 502 for empty reports. Added mocked API tests (`python -m unittest test_api -v`; requires `httpx`).
 - Validate Scholar result lists, skip malformed records without losing valid papers, cap field lengths and return at most five readable papers. Distinguish unreadable provider data from genuinely empty search results; added regression coverage.
+
+### 2026-12-18
+- Deduplicate repeated Scholar titles before applying the result limit; add mocked regression coverage.

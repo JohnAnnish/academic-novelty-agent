@@ -39,12 +39,17 @@ def search_google_scholar(query: str) -> str:
             return "No academic papers found for this query."
             
         formatted_results = []
+        seen = set()
         for result in organic_results:
             if not isinstance(result, dict):
                 continue
             title = result.get("title")
             if not isinstance(title, str) or not title.strip():
                 continue
+            key = " ".join(title.casefold().split())
+            if key in seen:
+                continue
+            seen.add(key)
             publication = result.get("publication_info")
             authors_info = publication.get("summary") if isinstance(publication, dict) else None
             snippet = result.get("snippet")

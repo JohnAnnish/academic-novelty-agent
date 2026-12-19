@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 import logging
 import os
@@ -9,6 +10,24 @@ from agent import run_agent
 
 app = FastAPI(title="Academic Novelty Checker API")
 logger = logging.getLogger(__name__)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_request: Request, _exc: RequestValidationError):
+    # Abstracts can contain unpublished work. Never echo submitted input.
+    return JSONResponse(
+        status_code=422,
+        content={"status": "error", "message": "Enter a nonblank abstract up to 20,000 characters."},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.middleware("http")
+async def prevent_analysis_caching(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.rstrip("/") == "/analyze":
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 # Restrict browser access to explicitly configured frontend origins.
 origins = [

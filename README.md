@@ -79,3 +79,6 @@ The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `V
 
 ### 2026-12-19
 - Protect unpublished research text: use generic validation errors without submitted abstracts, and mark analysis responses non-cacheable. Added API privacy tests. These headers do not replace access controls or provider data-handling policies.
+
+### 2026-12-20
+- Limit each LangGraph analysis to 24 graph steps to bound repeated tool/model loops; exhausted runs fail through existing error handling. Missing dependencies now surface as ordinary import errors instead of terminating the importing process.

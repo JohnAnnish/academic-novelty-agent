@@ -1,17 +1,16 @@
 import os
 from dotenv import load_dotenv
 
-try:
-    from langchain_openai import ChatOpenAI
-    from langchain_google_genai import ChatGoogleGenerativeAI
-    from langchain.agents import create_agent
-    from langchain_core.messages import HumanMessage
-    from tools import search_google_scholar
-except ImportError as e:
-    print(f"Dependencies not found. Error details: {e}")
-    exit(1)
+from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain.agents import create_agent
+from langchain_core.messages import HumanMessage
+from tools import search_google_scholar
 
 load_dotenv()
+
+# LangGraph counts graph steps, not just individual search calls.
+AGENT_RECURSION_LIMIT = 24
 
 def get_llm():
     if os.getenv("OPENAI_API_KEY"):
@@ -48,7 +47,10 @@ If searches fail or return insufficient evidence, state the limitation explicitl
     print("\n[Agent is thinking and searching Google Scholar. This may take a minute...]\n")
     
     # Run the agent
-    response = agent_executor.invoke({"messages": [HumanMessage(content=research_proposal)]})
+    response = agent_executor.invoke(
+        {"messages": [HumanMessage(content=research_proposal)]},
+        config={"recursion_limit": AGENT_RECURSION_LIMIT},
+    )
     # Get the last message from the agent
     final_output = response["messages"][-1].content
     return final_output

@@ -12,6 +12,8 @@ def search_google_scholar(query: str) -> str:
     query = query.strip()
     if not query:
         return "Error: A nonempty search query is required."
+    if len(query) > 500:
+        return "Error: Search query exceeds 500 characters. Use a shorter keyword query."
 
     api_key = os.getenv("SERPAPI_API_KEY")
     if not api_key:
@@ -58,7 +60,8 @@ def search_google_scholar(query: str) -> str:
             if isinstance(link, str):
                 try:
                     parsed = urlsplit(link.strip())
-                    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                    if (parsed.scheme not in ("http", "https") or not parsed.hostname
+                            or parsed.username is not None or parsed.password is not None):
                         link = None
                 except ValueError:
                     link = None

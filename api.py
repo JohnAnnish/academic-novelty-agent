@@ -7,6 +7,7 @@ from typing import Literal
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from agent import run_agent
+from validation import MAX_ABSTRACT_CHARS, validate_abstract
 
 app = FastAPI(title="Academic Novelty Checker API")
 logger = logging.getLogger(__name__)
@@ -51,12 +52,12 @@ def health():
 
 
 class NoveltyRequest(BaseModel):
-    abstract: str = Field(min_length=1, max_length=20000)
+    abstract: str = Field(min_length=1, max_length=MAX_ABSTRACT_CHARS)
 
     @field_validator("abstract", mode="before")
     @classmethod
     def strip_abstract(cls, value):
-        return value.strip() if isinstance(value, str) else value
+        return validate_abstract(value) if isinstance(value, str) else value
 
 class NoveltyResponse(BaseModel):
     status: Literal["success"] = "success"

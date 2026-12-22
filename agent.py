@@ -6,6 +6,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage
 from tools import search_google_scholar
+from validation import validate_abstract
 
 load_dotenv()
 
@@ -21,6 +22,7 @@ def get_llm():
         raise ValueError("No API key found in .env file. Please add OPENAI_API_KEY or GOOGLE_API_KEY.")
 
 def run_agent(research_proposal: str):
+    research_proposal = validate_abstract(research_proposal)
     llm = get_llm()
     
     # Define our tools (the agent's "senses")

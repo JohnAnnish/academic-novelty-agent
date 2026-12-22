@@ -58,8 +58,12 @@ def search_google_scholar(query: str) -> str:
             snippet = result.get("snippet")
             link = result.get("link")
             if isinstance(link, str):
+                link = link.strip()
+                # Never truncate a URL into a different destination.
+                if len(link) > 1000 or any(ch.isspace() or not ch.isprintable() for ch in link):
+                    link = ""
                 try:
-                    parsed = urlsplit(link.strip())
+                    parsed = urlsplit(link)
                     if (parsed.scheme not in ("http", "https") or not parsed.hostname
                             or parsed.username is not None or parsed.password is not None):
                         link = None

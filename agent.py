@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.agents import create_agent
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from tools import search_google_scholar
 from validation import validate_abstract
 
@@ -53,9 +53,11 @@ If searches fail or return insufficient evidence, state the limitation explicitl
         {"messages": [HumanMessage(content=research_proposal)]},
         config={"recursion_limit": AGENT_RECURSION_LIMIT},
     )
-    # Get the last message from the agent
-    final_output = response["messages"][-1].content
-    return final_output
+    # An unfinished tool call/result is not a final report.
+    messages = response.get("messages", [])
+    if not messages or not isinstance(messages[-1], AIMessage) or messages[-1].tool_calls:
+        raise ValueError("Agent did not produce a final report.")
+    return messages[-1].content
 
 if __name__ == "__main__":
     print("Welcome to the Academic Novelty Checker Agent!")

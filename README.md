@@ -86,3 +86,4 @@ The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `V
 
 ### 2026-12-22
 - Enforce the 20,000-character raw proposal limit before trimming in both API and agent entry points; reject oversized padded text before contacting providers.
+- Require a final assistant message with no pending tool calls before returning a report, preventing raw search outputs or unfinished exchanges from being presented as completed analyses.

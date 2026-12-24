@@ -1,4 +1,5 @@
 import os
+import unicodedata
 from urllib.parse import urlsplit
 from langchain.tools import tool
 from serpapi import GoogleSearch
@@ -33,7 +34,7 @@ def search_google_scholar(query: str) -> str:
         if not isinstance(results, dict) or results.get("error"):
             return "Error: Google Scholar search provider failed. Search results are unavailable."
 
-        organic_results = results.get("organic_results", [])
+        organic_results = results.get("organic_results")
         
         if not isinstance(organic_results, list):
             return "Error: Google Scholar returned an invalid result list. Search results are unavailable."
@@ -49,7 +50,7 @@ def search_google_scholar(query: str) -> str:
             title = result.get("title")
             if not isinstance(title, str) or not title.strip():
                 continue
-            key = " ".join(title.casefold().split())
+            key = " ".join(unicodedata.normalize("NFKC", title).casefold().split())
             if key in seen:
                 continue
             seen.add(key)

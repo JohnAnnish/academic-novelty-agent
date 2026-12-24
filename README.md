@@ -93,3 +93,4 @@ The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `V
 
 ### 2026-12-24
 - Allow backend `OPENAI_MODEL` and `GOOGLE_MODEL` overrides, retain defaults, and disregard whitespace-only keys when selecting a provider.
+- Use the same text-only provider report formatter in the API and CLI, and avoid printing raw provider exception details in CLI errors.

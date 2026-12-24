@@ -7,6 +7,7 @@ from langchain.agents import create_agent
 from langchain_core.messages import AIMessage, HumanMessage
 from tools import search_google_scholar
 from validation import validate_abstract
+from report_text import normalize_report
 
 load_dotenv()
 
@@ -67,11 +68,11 @@ if __name__ == "__main__":
     
     if proposal.strip():
         try:
-            report = run_agent(proposal)
+            report = normalize_report(run_agent(proposal))
             print("\n================ NOVELTY REPORT ================\n")
             print(report)
             print("\n================================================\n")
-        except Exception as e:
-            print(f"\nAn error occurred: {e}")
+        except Exception:
+            print("\nAnalysis failed. Check configuration or try again.")
     else:
         print("No input provided. Exiting.")

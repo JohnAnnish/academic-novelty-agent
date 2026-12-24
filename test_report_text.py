@@ -1,0 +1,13 @@
+import unittest
+from report_text import normalize_report
+
+
+class ReportTextTests(unittest.TestCase):
+    def test_provider_blocks_are_filtered(self):
+        self.assertEqual(normalize_report([{"type": "reasoning", "text": "internal"},
+                                           {"type": "text", "text": "Report"}, "Conclusion"]),
+                         "Report\n\nConclusion")
+
+    def test_no_text_is_rejected(self):
+        with self.assertRaises(ValueError):
+            normalize_report([{"type": "tool_call", "text": "private"}])

@@ -14,10 +14,12 @@ load_dotenv()
 AGENT_RECURSION_LIMIT = 24
 
 def get_llm():
-    if os.getenv("OPENAI_API_KEY"):
-        return ChatOpenAI(model="gpt-4o-mini", temperature=0, max_retries=5)
-    elif os.getenv("GOOGLE_API_KEY"):
-        return ChatGoogleGenerativeAI(model="gemini-3.6-flash", temperature=0, max_retries=5)
+    if os.getenv("OPENAI_API_KEY", "").strip():
+        model = os.getenv("OPENAI_MODEL", "").strip() or "gpt-4o-mini"
+        return ChatOpenAI(model=model, temperature=0, max_retries=5)
+    elif os.getenv("GOOGLE_API_KEY", "").strip():
+        model = os.getenv("GOOGLE_MODEL", "").strip() or "gemini-3.6-flash"
+        return ChatGoogleGenerativeAI(model=model, temperature=0, max_retries=5)
     else:
         raise ValueError("No API key found in .env file. Please add OPENAI_API_KEY or GOOGLE_API_KEY.")
 

@@ -38,6 +38,8 @@ pip install -r requirements.txt
 GOOGLE_API_KEY="your_gemini_key"
 SERPAPI_API_KEY="your_serpapi_key"
 ```
+Set optional `GOOGLE_MODEL` or `OPENAI_MODEL` in the backend environment to a model available to your provider account. A configured OpenAI key takes precedence over Google; the existing default model names are retained.
+
 *Start the backend server:*
 ```bash
 python api.py
@@ -88,3 +90,6 @@ The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `V
 - Enforce the 20,000-character raw proposal limit before trimming in both API and agent entry points; reject oversized padded text before contacting providers.
 - Require a final assistant message with no pending tool calls before returning a report, preventing raw search outputs or unfinished exchanges from being presented as completed analyses.
 - Omit overlong or whitespace/control-bearing citation links rather than truncating them into different destinations; keep valid citations intact.
+
+### 2026-12-24
+- Allow backend `OPENAI_MODEL` and `GOOGLE_MODEL` overrides, retain defaults, and disregard whitespace-only keys when selecting a provider.

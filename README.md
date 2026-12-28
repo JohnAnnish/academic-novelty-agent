@@ -98,3 +98,6 @@ The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `V
 
 ### 2026-12-27
 - Bound provider report normalization to 100 content blocks and 100,000 characters; reject oversized outputs rather than forwarding unbounded model content. Added regression tests for both limits. Existing empty-report handling is unchanged.
+
+### 2026-12-28
+- Enforce the normalized report character limit incrementally while collecting provider text blocks, before joining them into a combined report. This prevents oversized aggregate block content from creating an avoidable large intermediate string; added regression coverage for aggregate size and separator accounting.

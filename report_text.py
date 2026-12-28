@@ -10,6 +10,7 @@ def normalize_report(content):
         if len(content) > MAX_REPORT_BLOCKS:
             raise ValueError("Report contains too many content blocks")
         parts = []
+        total_chars = 0
         for block in content:
             if isinstance(block, str):
                 text = block
@@ -18,7 +19,12 @@ def normalize_report(content):
             else:
                 continue
             if isinstance(text, str) and text.strip():
-                parts.append(text.strip())
+                part = text.strip()
+                added_chars = len(part) + (2 if parts else 0)
+                if total_chars + added_chars > MAX_REPORT_CHARS:
+                    raise ValueError("Report exceeds the maximum supported length")
+                parts.append(part)
+                total_chars += added_chars
         report = "\n\n".join(parts)
     else:
         report = ""

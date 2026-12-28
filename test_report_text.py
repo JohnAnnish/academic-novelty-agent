@@ -19,3 +19,11 @@ class ReportTextTests(unittest.TestCase):
     def test_excessive_report_text_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "maximum supported length"):
             normalize_report("x" * 100001)
+
+    def test_aggregate_list_size_is_checked_before_joining(self):
+        with self.assertRaisesRegex(ValueError, "maximum supported length"):
+            normalize_report(["x" * 60000, "y" * 40001])
+
+    def test_list_separator_counts_toward_report_limit(self):
+        with self.assertRaisesRegex(ValueError, "maximum supported length"):
+            normalize_report(["x" * 50000, "y" * 49999])

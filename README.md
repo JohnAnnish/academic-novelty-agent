@@ -101,3 +101,5 @@ The frontend defaults to `http://127.0.0.1:8000`. To use another backend, set `V
 
 ### 2026-12-28
 - Enforce the normalized report character limit incrementally while collecting provider text blocks, before joining them into a combined report. This prevents oversized aggregate block content from creating an avoidable large intermediate string; added regression coverage for aggregate size and separator accounting.
+
+- Check raw provider text-block length before trimming, preventing oversized whitespace-padded blocks from causing unnecessary intermediate copies. Added a regression test for a single oversized block.

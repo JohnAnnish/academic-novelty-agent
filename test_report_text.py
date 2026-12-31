@@ -27,3 +27,8 @@ class ReportTextTests(unittest.TestCase):
     def test_list_separator_counts_toward_report_limit(self):
         with self.assertRaisesRegex(ValueError, "maximum supported length"):
             normalize_report(["x" * 50000, "y" * 49999])
+
+
+    def test_oversized_single_block_is_rejected_before_trimming(self):
+        with self.assertRaisesRegex(ValueError, "maximum supported length"):
+            normalize_report([" " * 100001])

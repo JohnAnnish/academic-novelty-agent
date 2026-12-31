@@ -18,7 +18,10 @@ def normalize_report(content):
                 text = block.get("text")
             else:
                 continue
-            if isinstance(text, str) and text.strip():
+            if isinstance(text, str) and text:
+                # Bound raw provider text before strip() can allocate a copy.
+                if len(text) > MAX_REPORT_CHARS:
+                    raise ValueError("Report exceeds the maximum supported length")
                 part = text.strip()
                 added_chars = len(part) + (2 if parts else 0)
                 if total_chars + added_chars > MAX_REPORT_CHARS:
